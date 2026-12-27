@@ -39,6 +39,15 @@ If you want to leave the `[text]` argument blank and enter only the `[path]` arg
 
 If you omit the `[text]` argument and enter only the `[path]` argument, `ft` considers it to be a positional argument, and treats the argument you entered as the [path] argument as the [text] argument.
 
+### Which files does `ft` search?
+
+`ft` checks the first 8 KiB of each regular file, regardless of its extension.
+This includes files such as `Makefile` and `.env`. It reads UTF-8 and recognizes
+UTF-16 and UTF-32 when a byte order mark is present. Empty files count as text.
+
+Files with invalid encoding or binary control characters in the sample are
+skipped. A binary file with a text-only prefix can still look like text.
+
 ### Return value of `ft`
 #### blank
 The file you are looking for is not found.

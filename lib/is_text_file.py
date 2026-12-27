@@ -1,22 +1,43 @@
-# import magic # pip install python-magic
-# # additional need libmagic (brew install libmagic)
+import codecs
+import os
+import re
 
-# def is_text_file(filepath):
-#     try:
-#         mime_type = magic.from_file(filepath, mime=True)
-#         return mime_type.startswith('text/')
-#     except magic.MagicException as error:
-#         # 오류 발생
-#         pass
-#     except FileNotFoundError:
-#         # 파일이 존재하지 않음
-#         return False
 
-import mimetypes
+SAMPLE_SIZE = 8192
+# Allow common whitespace, but reject NUL and other binary control characters.
+_BINARY_CONTROLS = re.compile(r'[\x00-\x08\x0e-\x1f\x7f]')
+
+
+def text_encoding(filepath):
+    """Return a likely text encoding, or None for binary or unreadable files."""
+    # Opening a FIFO while walking a directory can block indefinitely.
+    if not os.path.isfile(filepath):
+        return None
+
+    try:
+        with open(filepath, 'rb') as stream:
+            sample = stream.read(SAMPLE_SIZE + 1)
+    except OSError:
+        return None
+
+    # Check UTF-32 first because its little-endian BOM starts with the UTF-16 BOM.
+    if sample.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        encoding = 'utf-32'
+    elif sample.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+        encoding = 'utf-16'
+    elif sample.startswith(codecs.BOM_UTF8):
+        encoding = 'utf-8-sig'
+    else:
+        encoding = 'utf-8'
+
+    # A character may straddle the sample boundary, but not the end of the file.
+    decoder = codecs.getincrementaldecoder(encoding)()
+    try:
+        text = decoder.decode(sample[:SAMPLE_SIZE], final=len(sample) <= SAMPLE_SIZE)
+    except UnicodeError:
+        return None
+    return None if _BINARY_CONTROLS.search(text) else encoding
+
 
 def is_text_file(filepath):
-    mime_type, _ = mimetypes.guess_type(filepath) # 파일 이름만 보고 파일의 확장자를 추측함
-    prefixes = ('text/')
-    if mime_type:
-        return mime_type.startswith(prefixes)
-    return False
+    return text_encoding(filepath) is not None
