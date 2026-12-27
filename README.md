@@ -58,6 +58,16 @@ It mean is **files**
     - View details: https://www.oss.kr/dev_competition_activities/show/d47d0b01-f1f9-4b64-a8f6-aa780f86577b
     - Award Interview Video: https://youtu.be/Y0oLDKCUn4U?si=JdQr68DT0NOAbs-O&t=2158
 
+## Commit Attribution Policy
+Every new commit in this repository explicitly declares its authorship using Git trailers:
+
+| Commit Trailer | Meaning |
+| :--- | :--- |
+| `Written-by: Human` | Purely human-authored code |
+| `Assisted-by: <model>` | Primarily human-authored code containing AI-generated snippets |
+| `Generated-by: <model> with human modifications` | Primarily AI-generated code modified by human |
+| `Generated-by: <model>` | Logic generated entirely by AI |
+
 ## Version
 Now version: **9.0** (25/06/21)
 
