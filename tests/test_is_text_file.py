@@ -51,7 +51,8 @@ class TextFileTests(unittest.TestCase):
     def ft(self, *args):
         main = Path(__file__).resolve().parents[1] / 'main.py'
         output = subprocess.check_output(
-            [sys.executable, str(main), *args], cwd=self.root, text=True, timeout=5
+            [sys.executable, str(main), *args],
+            cwd=self.root, text=True, stderr=subprocess.STDOUT, timeout=5
         )
         return output.splitlines()
 
@@ -75,3 +76,38 @@ class TextFileTests(unittest.TestCase):
                 self.write('notes', '첫 줄\n찾기\n'.encode(encoding))
                 self.assertEqual(self.ft('찾기', 'notes'), ['notes'])
                 self.assertEqual(self.ft('찾기'), ['notes'])
+
+    def test_cli_skips_git_directories_at_any_depth(self):
+        for name in ('.git/HEAD', 'src/.git/config', 'src/.github/notes', '.gitignore'):
+            (self.root / name).parent.mkdir(parents=True, exist_ok=True)
+            self.write(name, b'needle')
+        expected = ['.gitignore', os.path.join('src', '.github', 'notes')]
+        self.assertCountEqual(self.ft(), expected)
+        self.assertCountEqual(self.ft('needle'), expected)
+
+    def test_cli_only_uses_korean_encodings_when_requested(self):
+        for encoding, query in [('cp949', '힣'), ('euc-kr', '찾기')]:
+            with self.subTest(encoding=encoding):
+                self.write('notes', query.encode(encoding))
+                self.write('binary', b'abc\x00def')
+                self.assertEqual(self.ft(), [])
+                self.assertEqual(self.ft('--encoding', encoding), ['notes'])
+                self.assertEqual(self.ft('--encoding', encoding, query), ['notes'])
+                self.assertEqual(self.ft('--encoding', encoding, query, 'notes'), ['notes'])
+
+    def test_korean_character_crosses_sample_boundary(self):
+        data = b'a' * (SAMPLE_SIZE - 1) + '한글'.encode('cp949')
+        self.write('notes', data)
+        self.assertEqual(self.ft('--encoding', 'cp949', '한글'), ['notes'])
+
+    def test_invalid_encoding_is_a_usage_error(self):
+        for encoding in ('no-such-encoding', 'base64'):
+            with self.subTest(encoding=encoding):
+                with self.assertRaises(subprocess.CalledProcessError) as error:
+                    self.ft('--encoding', encoding)
+                self.assertEqual(error.exception.returncode, 2)
+                self.assertIn('--encoding', error.exception.output)
+                self.assertNotIn('Traceback', error.exception.output)
+
+    def test_version(self):
+        self.assertEqual(self.ft('--version'), ['ft 9.1'])

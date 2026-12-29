@@ -1,11 +1,17 @@
-# 경로를 예쁘게 출력
+from os import path
+
 from colorama import Fore, Style
 
+
 def print_path(current_path, path_to_print):
-    short_path = path_to_print.replace(current_path + '/', '', 1)
-    if short_path.rfind('/') != -1:
-        dir_path = short_path[0:short_path.rfind('/') + 1]
-        file_path = short_path[short_path.rfind('/') + 1:]
-        print(f"{Style.BRIGHT}{Fore.CYAN}{dir_path}{Style.RESET_ALL}{file_path}")
+    short_path = path.normpath(path_to_print)
+    prefix = path.join(current_path, '')
+    if path.normcase(short_path).startswith(path.normcase(prefix)):
+        short_path = short_path[len(prefix):]
+
+    directory, filename = path.split(short_path)
+    if directory:
+        directory = path.join(directory, '')
+        print(f"{Style.BRIGHT}{Fore.CYAN}{directory}{Style.RESET_ALL}{filename}")
     else:
-        print(short_path)
+        print(filename)

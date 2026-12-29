@@ -8,8 +8,8 @@ SAMPLE_SIZE = 8192
 _BINARY_CONTROLS = re.compile(r'[\x00-\x08\x0e-\x1f\x7f]')
 
 
-def text_encoding(filepath):
-    """Return a likely text encoding, or None for binary or unreadable files."""
+def text_encoding(filepath, encoding=None):
+    """Check the selected or detected encoding, returning None for non-text files."""
     # Opening a FIFO while walking a directory can block indefinitely.
     if not os.path.isfile(filepath):
         return None
@@ -20,15 +20,16 @@ def text_encoding(filepath):
     except OSError:
         return None
 
-    # Check UTF-32 first because its little-endian BOM starts with the UTF-16 BOM.
-    if sample.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
-        encoding = 'utf-32'
-    elif sample.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
-        encoding = 'utf-16'
-    elif sample.startswith(codecs.BOM_UTF8):
-        encoding = 'utf-8-sig'
-    else:
-        encoding = 'utf-8'
+    if encoding is None:
+        # A little-endian UTF-32 BOM starts with the UTF-16 BOM.
+        if sample.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+            encoding = 'utf-32'
+        elif sample.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE)):
+            encoding = 'utf-16'
+        elif sample.startswith(codecs.BOM_UTF8):
+            encoding = 'utf-8-sig'
+        else:
+            encoding = 'utf-8'
 
     # A character may straddle the sample boundary, but not the end of the file.
     decoder = codecs.getincrementaldecoder(encoding)()
@@ -39,5 +40,5 @@ def text_encoding(filepath):
     return None if _BINARY_CONTROLS.search(text) else encoding
 
 
-def is_text_file(filepath):
-    return text_encoding(filepath) is not None
+def is_text_file(filepath, encoding=None):
+    return text_encoding(filepath, encoding) is not None
