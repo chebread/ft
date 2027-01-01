@@ -95,6 +95,6 @@ Every new commit in this repository explicitly declares its authorship using Git
 Now version: **9.1** (27/01/01)
 
 ## License
-Copyright &copy; 2021-2026 Cha Haneum
+Copyright &copy; 2021-2027 Cha Haneum
 
 This project is licensed under the MIT License.
