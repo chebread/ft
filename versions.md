@@ -225,3 +225,9 @@ Fix minor things
 ### v9.0
 - Rewrote the program while maintaining the core functionality using the `argparse` standard Python library
 - Configured the program to read only plain text
+
+### v9.1
+- Detect text from file contents, including extensionless files and Unicode text.
+- Skip `.git` directories when listing or searching recursively.
+- Display paths using native separators on Windows and POSIX systems.
+- Add `--encoding` for explicit text encodings such as CP949 and EUC-KR.

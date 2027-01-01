@@ -1,12 +1,12 @@
 USAGE:
-    ft [FLAGS] [OPPTIONS] [<text>] [<path>]
+    ft [OPTIONS] [<text>] [<path>]
 
 FLAGS:
     -h, --help          Prints help information
     -V, --version       Prints version information
 
 OPTIONS:
-    '!', (blank)        Find for a string in the currnet directory
+    --encoding ENCODING Read files using a specific encoding (e.g. cp949 or euc-kr)
 
 ARGS:
     <text>              Enter text to find in files in a directory

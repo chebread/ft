@@ -1,10 +1,11 @@
-.TH FT 1
+.TH FT 1 "December 29, 2026" "ft 9.1"
 .SH NAME
 ft \- a plugin that find for a string in a file
-.SH SYNDOPSIS
+.SH SYNOPSIS
 .B ft
-.RB [FLAGS/<text>]
-.RB [OPPTIONS/<path>]
+.RB [OPTIONS]
+.RI [ text ]
+.RI [ path ]
 .SH DESCRIPTION
 .B It is familiar to use and a little bit like ripgrep, fd
 .SH FLAGS
@@ -14,10 +15,12 @@ Prints help information
 .TP
 .B \-V, \-\-version
 Prints version information
-.SH OPPTIONS
+.SH OPTIONS
 .TP
-.B '!', (blank)
-Find for a string in the currnet directory
+.BI \-\-encoding " ENCODING"
+Use the specified text encoding (for example, cp949 or euc-kr)
+for listing and searching.
+By default, ft reads UTF-8 and detects UTF-16 and UTF-32 byte order marks.
 .SH EXAMPLES
 .TP
 .RI "If you find 'text' in the " jottings " file:"

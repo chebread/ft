@@ -25,6 +25,19 @@ It prints **help** information.
 #### `ft -V` or `ft --version`
 It prints the information **version** of `ft`.
 
+#### `ft --encoding ENCODING`
+Use a specific Python text encoding when listing or searching files. For
+example, to search legacy Korean files or list the files readable as EUC-KR:
+
+```sh
+ft --encoding cp949 "찾기" notes.txt
+ft --encoding euc-kr "찾기" ./archive
+ft --encoding euc-kr '' ./archive
+```
+
+The option overrides automatic detection for this invocation. Without it,
+`ft` does not try legacy encodings as a fallback.
+
 ### ARGS
 
 #### `[text]`
@@ -38,6 +51,16 @@ If you enter `.` or leave it empty for the `[path]` argument, it will search for
 If you want to leave the `[text]` argument blank and enter only the `[path]` argument, you must enter a space character, such as '', in the `[text]` argument.
 
 If you omit the `[text]` argument and enter only the `[path]` argument, `ft` considers it to be a positional argument, and treats the argument you entered as the [path] argument as the [text] argument.
+
+### Which files does `ft` search?
+
+`ft` skips `.git` directories during recursive searches. It checks the first
+8 KiB of each regular file, regardless of its extension. This includes files
+such as `Makefile` and `.env`. By default, it reads UTF-8 and recognizes UTF-16
+and UTF-32 when a byte order mark is present. Empty files count as text.
+
+Files with invalid encoding or binary control characters in the sample are
+skipped. A binary file with a text-only prefix can still look like text.
 
 ### Return value of `ft`
 #### blank
@@ -69,7 +92,7 @@ Every new commit in this repository explicitly declares its authorship using Git
 | `Generated-by: <model>` | Logic generated entirely by AI |
 
 ## Version
-Now version: **9.0** (25/06/21)
+Now version: **9.1** (26/12/29)
 
 ## License
 Copyright &copy; 2021-2026 Cha Haneum
